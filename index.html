@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Sistemas Operativos Retro</title>
+    <style>
+        /* =========================================================
+           VARIABLES DE TEMAS POR SISTEMA OPERATIVO
+           ========================================================= */
+        :root {
+            --bg-desktop: #008080;
+            --window-bg: #c0c0c0;
+            --window-border-light: #ffffff;
+            --window-border-dark: #808080;
+            --window-border-black: #000000;
+            --titlebar-bg: linear-gradient(90deg, #000080, #1084d0);
+            --titlebar-text: #ffffff;
+            --text-color: #000000;
+            --taskbar-bg: #c0c0c0;
+            --accent-color: #000080;
+            --font-main: 'Tahoma', 'Segoe UI', Geneva, Verdana, sans-serif;
+            --font-mono: 'Courier New', Courier, monospace;
+            --radius-window: 0px;
+            --radius-btn: 0px;
+            --shadow-window: 2px 2px 0px #000000;
+        }
+
+        /* Tema Windows 95 */
+        body.os-win95 {
+            --bg-desktop: #008080;
+            --window-bg: #c0c0c0;
+            --window-border-light: #ffffff;
+            --window-border-dark: #808080;
+            --window-border-black: #000000;
+            --titlebar-bg: linear-gradient(90deg, #000080, #1084d0);
+            --titlebar-text: #ffffff;
+            --text-color: #000000;
+            --taskbar-bg: #c0c0c0;
+            --accent-color: #000080;
+            --radius-window: 0px;
+            --radius-btn: 0px;
+            --shadow-window: 2px 2px 0px #000000;
+        }
+
+        /* Tema Windows XP (Luna) */
+        body.os-winxp {
+            --bg-desktop: linear-gradient(180deg, #245edb 0%, #3f8cf3 55%, #58a828 56%, #3c8318 100%);
+            --window-bg: #ece9d8;
+            --window-border-light: #0054e3;
+            --window-border-dark: #003ddc;
+            --window-border-black: #001ea0;
+            --titlebar-bg: linear-gradient(180deg, #0997ff 0%, #0053ee 8%, #0050ee 40%, #06f 88%, #06f 93%, #005bff 95%, #003dd7 96%, #003dd7 100%);
+            --titlebar-text: #ffffff;
+            --text-color: #000000;
+            --taskbar-bg: linear-gradient(180deg, #245edb 0%, #3f8cf3 9%, #245edb 18%, #245edb 92%, #1941a5 100%);
+            --accent-color: #0054e3;
+            --radius-window: 8px 8px 0 0;
+            --radius-btn: 4px;
+            --shadow-window: 3px 4px 10px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Tema Mac OS 9 (Platinum) */
+        body.os-macos9 {
+            --bg-desktop: repeating-linear-gradient(45deg, #666699, #666699 10px, #5c5c8a 10px, #5c5c8a 20px);
+            --window-bg: #dddddd;
+            --window-border-light: #ffffff;
+            --window-border-dark: #999999;
+            --window-border-black: #333333;
+            --titlebar-bg: repeating-linear-gradient(180deg, #cccccc, #cccccc 2px, #999999 2px, #999999 4px);
+            --titlebar-text: #000000;
+            --text-color: #111111;
+            --taskbar-bg: #dddddd;
+            --accent-color: #333366;
+            --radius-window: 6px;
+            --radius-btn: 4px;
+            --shadow-window: 3px 3px 0px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Tema Terminal MS-DOS / Hacker */
+        body.os-msdos {
+            --bg-desktop: #0a0a0a;
+            --window-bg: #000000;
+            --window-border-light: #33ff33;
+            --window-border-dark: #1a801a;
+            --window-border-black: #33ff33;
+            --titlebar-bg: #33ff33;
+            --titlebar-text: #000000;
+            --text-color: #33ff33;
+            --taskbar-bg: #000000;
+            --accent-color: #33ff33;
+            --font-main: 'Courier New', Courier, monospace;
+            --radius-window: 0px;
+            --radius-btn: 0px;
+            --shadow-window: 0px 0px 15px rgba(51, 255, 51, 0.3);
+        }
+
+        /* =========================================================
+           ESTILOS GENERALES Y ESCRITORIO
+           ========================================================= */
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background: var(--bg-desktop);
+            font-family: var(--font-main);
+            color: var(--text-color);
+            transition: background 0.3s ease;
+        }
+
+        #desktop {
+            position: relative;
+            width: 100%;
+            height: calc(100vh - 38px);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            flex-wrap: wrap;
+            align-content: flex-start;
+            gap: 20px;
+        }
+
+        /* Iconos del escritorio */
+        .desktop-icon {
+            width: 82px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+            padding: 6px 4px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+        }
+
+        .desktop-icon:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+            border: 1px dotted rgba(255, 255, 255, 0.5);
+        }
+
+        .desktop-icon:active {
+            background-color: rgba(0, 0, 128, 0.4);
+        }
+
+        .icon-graphic {
+            font-size: 32px;
+            margin-bottom: 4px;
+            filter: drop-shadow(1px 2px 2px rgba(0,0,0,0.5));
+        }
+
+        .icon-label {
+            font-size: 12px;
+            color: #ffffff;
+            text-shadow: 1px 1px 2px #000000;
+            line-height: 1.2;
+            word-break: break-word;
+        }
+
+        body.os-msdos .icon-label {
+            color: #33ff33;
+            text-shadow: none;
+        }
+
+        /* =========================================================
+           VENTANAS
+           ========================================================= */
+        .window {
+            position: absolute;
+            background-color: var(--window-bg);
+            border-top: 2px solid var(--window-border-light);
+            border-left: 2px solid var(--window-border-light);
+            border-right: 2px solid var(--window-border-black);
+            border-bottom: 2px solid var(--window-border-black);
+            box-shadow: var(--shadow-window);
+            border-radius: var(--radius-window);
+            min-width: 280px;
+            max-width: 95vw;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        body.os-winxp .window {
+            border: 3px solid #0054e3;
+        }
+
+        body.os-msdos .window {
+            border: 1px solid #33ff33;
+        }
+
+        .window.hidden {
+            display: none;
+        }
+
+        .window-titlebar {
+            background: var(--titlebar-bg);
+            color: var(--titlebar-text);
+            padding: 5px 8px;
+            font-weight: bold;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: move;
+        }
+
+        body.os-macos9 .window-titlebar {
+            justify-content: center;
+            position: relative;
+            border-bottom: 1px solid #888;
+        }
+
+        body.os-macos9 .window-title-text {
+            background: #dddddd;
+            padding: 0 10px;
+        }
+
+        body.os-macos9 .window-controls {
+            position: absolute;
+            left: 8px;
+        }
+
+        .window-controls {
+            display: flex;
+            gap: 4px;
+        }
+
+        .win-btn-close {
+            background: #c0c0c0;
+            color: #000;
+            border-top: 1px solid #fff;
+            border-left: 1px solid #fff;
+            border-right: 1px solid #000;
+            border-bottom: 1px solid #000;
+            width: 20px;
+            height: 18px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+
+        body.os-winxp .win-btn-close {
+            background: linear-gradient(180deg, #ff7b61 0%, #d8391d 100%);
+            color: white;
+            border: 1px solid #fff;
+            border-radius: 3px;
+        }
+
+        body.os-msdos .win-btn-close {
+            background: #000;
+            color: #33ff33;
+            border: 1px solid #33ff33;
+        }
+
+        .window-body {
+            padding: 14px;
+            font-size: 13px;
+            overflow-y: auto;
+            max-height: 75vh;
+        }
+
+        /* Botones retro generales */
+        .retro-btn {
+            background-color: var(--window-bg);
+            color: var(--text-color);
+            font-family: var(--font-main);
+            font-size: 13px;
+            padding: 6px 14px;
+            border-top: 2px solid var(--window-border-light);
+            border-left: 2px solid var(--window-border-light);
+            border-right: 2px solid var(--window-border-black);
+            border-bottom: 2px solid var(--window-border-black);
+            border-radius: var(--radius-btn);
+            cursor: pointer;
+            transition: transform 0.05s;
+        }
+
+        .retro-btn:active {
+            border-top: 2px solid var(--window-border-black);
+            border-left: 2px solid var(--window-border-black);
+            border-right: 2px solid var(--window-border-light);
+            border-bottom: 2px solid var(--window-border-light);
+            transform: translate(1px, 1px);
+        }
+
+        body.os-msdos .retro-btn {
+            border: 1px solid #33ff33;
+            background: #000;
+            color: #33ff33;
+        }
+
+        body.os-msdos .retro-btn:hover {
+            background: #33ff33;
+            color: #000;
+        }
+
+        /* =========================================================
+           PANEL DE CONTROL (SELECTOR DE SISTEMA OPERATIVO)
+           ========================================================= */
+        .os-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+            margin-bottom: 14px;
+        }
+
+        .os-option {
+            border: 2px solid var(--window-border-dark);
+            padding: 10px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        body.os-msdos .os-option {
+            background: #051405;
+            border-color: #1a801a;
+        }
+
+        .os-option.active {
+            border: 2px solid var(--accent-color);
+            background: rgba(0, 0, 128, 0.12);
+            font-weight: bold;
+        }
+
+        body.os-msdos .os-option.active {
+            border-color: #33ff33;
+            background: #0d330d;
+        }
+
+        .os-preview-swatch {
+            width: 100%;
+            height: 24px;
+            border: 1px solid #000;
+        }
+
+        /* =========================================================
+           APLICACIÓN: BLOC DE NOTAS
+           ========================================================= */
+        #notepad-area {
+            width: 100%;
+            height: 180px;
+            resize: none;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            padding: 8px;
+            background: #ffffff;
+            color: #000000;
+            border: 2px inset #808080;
+            user-select: text;
+        }
+
+        body.os-msdos #notepad-area {
+            background: #000000;
+            color: #33ff33;
+            border: 1px solid #33ff33;
+        }
+
+        /* =========================================================
+           APLICACIÓN: TERMINAL DE COMANDOS
+           ========================================================= */
+        .terminal-box {
+            background: #000000;
+            color: #33ff33;
+            font-family: var(--font-mono);
+            padding: 10px;
+            height: 200px;
+            overflow-y: auto;
+            font-size: 12px;
+            border: 2px inset #808080;
+            user-select: text;
+        }
+
+        .terminal-input-line {
+            display: flex;
+            align-items: center;
+            margin-top: 6px;
+            gap: 6px;
+        }
+
+        #terminal-input {
+            background: transparent;
+            border: none;
+            color: #33ff33;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            flex: 1;
+            outline: none;
+            user-select: text;
+        }
+
+        /* =========================================================
+           BARRA DE TAREAS Y MENÚ INICIO
+           ========================================================= */
+        #taskbar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 38px;
+            background: var(--taskbar-bg);
+            border-top: 2px solid var(--window-border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 6px;
+            z-index: 1000;
+        }
+
+        body.os-msdos #taskbar {
+            border-top: 1px solid #33ff33;
+        }
+
+        .taskbar-left {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            height: 100%;
+        }
+
+        #start-btn {
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            height: 28px;
+        }
+
+        body.os-winxp #start-btn {
+            background: linear-gradient(180deg, #3c9d3c 0%, #2b7a2b 100%);
+            color: #ffffff;
+            border: 1px solid #1e5c1e;
+            border-radius: 0 10px 10px 0;
+            font-style: italic;
+        }
+
+        .taskbar-apps {
+            display: flex;
+            gap: 4px;
+            overflow-x: auto;
+        }
+
+        .task-tab {
+            padding: 4px 10px;
+            font-size: 12px;
+            background: rgba(255, 255, 255, 0.25);
+            border: 1px solid var(--window-border-dark);
+            cursor: pointer;
+            max-width: 140px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        body.os-winxp .task-tab {
+            color: #ffffff;
+            background: #1d52b8;
+            border-radius: 3px;
+        }
+
+        #system-tray {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 3px 10px;
+            border: 1px inset var(--window-border-dark);
+            font-size: 12px;
+            height: 26px;
+        }
+
+        body.os-winxp #system-tray {
+            background: #0f8dea;
+            color: #ffffff;
+            border: 1px solid #095bc2;
+        }
+
+        /* Menú Inicio */
+        #start-menu {
+            position: fixed;
+            bottom: 38px;
+            left: 4px;
+            width: 230px;
+            background: var(--window-bg);
+            border-top: 2px solid var(--window-border-light);
+            border-left: 2px solid var(--window-border-light);
+            border-right: 2px solid var(--window-border-black);
+            border-bottom: 2px solid var(--window-border-black);
+            box-shadow: var(--shadow-window);
+            z-index: 1001;
+            display: flex;
+        }
+
+        #start-menu.hidden {
+            display: none;
+        }
+
+        .start-sidebar {
+            width: 26px;
+            background: var(--titlebar-bg);
+            color: var(--titlebar-text);
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            text-align: center;
+            font-weight: bold;
+            font-size: 13px;
+            padding: 8px 2px;
+            letter-spacing: 1px;
+        }
+
+        .start-items {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 4px;
+        }
+
+        .start-item {
+            padding: 8px 10px;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .start-item:hover {
+            background: var(--accent-color);
+            color: #ffffff;
+        }
+
+        body.os-msdos .start-item:hover {
+            background: #33ff33;
+            color: #000000;
+        }
+
+        /* Responsivo para móviles */
+        @media (max-width: 600px) {
+            .window {
+                width: 92vw !important;
+                left: 4vw !important;
+            }
+            .os-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="os-win95">
+
+    <!-- ESCRITORIO CON ICONOS -->
+    <main id="desktop">
+        <div class="desktop-icon" onclick="openWindow('win-control')">
+            <div class="icon-graphic">⚙️</div>
+            <div class="icon-label">Panel de Control</div>
+        </div>
+
+        <div class="desktop-icon" onclick="openWindow('win-notepad')">
+            <div class="icon-graphic">📝</div>
+            <div class="icon-label">Bloc de Notas</div>
+        </div>
+
+        <div class="desktop-icon" onclick="openWindow('win-terminal')">
+            <div class="icon-graphic">💻</div>
+            <div class="icon-label">Terminal / DOS</div>
+        </div>
+
+        <div class="desktop-icon" onclick="openWindow('win-about')">
+            <div class="icon-graphic">🖥️</div>
+            <div class="icon-label">Mi Equipo</div>
+        </div>
+    </main>
+
+    <!-- VENTANA 1: PANEL DE CONTROL (CAMBIAR SISTEMA OPERATIVO) -->
+    <section id="win-control" class="window" style="top: 40px; left: 120px; width: 390px;">
+        <div class="window-titlebar" onmousedown="startDrag(event, 'win-control')" ontouchstart="startDrag(event, 'win-control')">
+            <span class="window-title-text">⚙️ Panel de Control - Sistema Operativo</span>
+            <div class="window-controls">
+                <button class="win-btn-close" onclick="closeWindow('win-control')" aria-label="Cerrar">✕</button>
+            </div>
+        </div>
+        <div class="window-body">
+            <p style="margin-top: 0;">Selecciona el entorno visual del sistema operativo que deseas emular:</p>
+            
+            <div class="os-grid">
+                <div class="os-option active" id="opt-win95" onclick="setOS('os-win95', 'Windows 95', 'opt-win95')">
+                    <div class="os-preview-swatch" style="background: linear-gradient(90deg, #008080 50%, #000080 50%);"></div>
+                    <span>Windows 95</span>
+                </div>
+
+                <div class="os-option" id="opt-winxp" onclick="setOS('os-winxp', 'Windows XP', 'opt-winxp')">
+                    <div class="os-preview-swatch" style="background: linear-gradient(90deg, #245edb 50%, #58a828 50%);"></div>
+                    <span>Windows XP</span>
+                </div>
+
+                <div class="os-option" id="opt-macos9" onclick="setOS('os-macos9', 'Mac OS 9', 'opt-macos9')">
+                    <div class="os-preview-swatch" style="background: linear-gradient(90deg, #666699 50%, #cccccc 50%);"></div>
+                    <span>Mac OS 9</span>
+                </div>
+
+                <div class="os-option" id="opt-msdos" onclick="setOS('os-msdos', 'MS-DOS 6.22', 'opt-msdos')">
+                    <div class="os-preview-swatch" style="background: linear-gradient(90deg, #000000 50%, #33ff33 50%);"></div>
+                    <span>MS-DOS Terminal</span>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #888; padding-top: 10px;">
+                <span style="font-size: 12px;">Activo: <strong id="current-os-label">Windows 95</strong></span>
+                <button class="retro-btn" onclick="closeWindow('win-control')">Aceptar</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- VENTANA 2: BLOC DE NOTAS -->
+    <section id="win-notepad" class="window hidden" style="top: 80px; left: 200px; width: 350px;">
+        <div class="window-titlebar" onmousedown="startDrag(event, 'win-notepad')" ontouchstart="startDrag(event, 'win-notepad')">
+            <span class="window-title-text">📝 Bloc de Notas - Sin título.txt</span>
+            <div class="window-controls">
+                <button class="win-btn-close" onclick="closeWindow('win-notepad')" aria-label="Cerrar">✕</button>
+            </div>
+        </div>
+        <div class="window-body">
+            <textarea id="notepad-area" placeholder="Escribe tus notas aquí...">¡Bienvenido al simulador retro!
+Puedes arrastrar las ventanas desde su barra superior y cambiar el sistema operativo desde el Panel de Control.</textarea>
+            <div style="margin-top: 8px; display: flex; justify-content: flex-end; gap: 6px;">
+                <button class="retro-btn" onclick="clearNotepad()">Limpiar</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- VENTANA 3: TERMINAL -->
+    <section id="win-terminal" class="window hidden" style="top: 110px; left: 160px; width: 400px;">
+        <div class="window-titlebar" onmousedown="startDrag(event, 'win-terminal')" ontouchstart="startDrag(event, 'win-terminal')">
+            <span class="window-title-text">💻 Símbolo del Sistema</span>
+            <div class="window-controls">
+                <button class="win-btn-close" onclick="closeWindow('win-terminal')" aria-label="Cerrar">✕</button>
+            </div>
+        </div>
+        <div class="window-body">
+            <div class="terminal-box" id="terminal-output" onclick="document.getElementById('terminal-input').focus()">
+                <div>RetroOS [Versión 1.0.95]</div>
+                <div>Escribe <strong>help</strong> para ver los comandos disponibles.</div>
+                <br>
+            </div>
+            <div class="terminal-input-line" style="background: #000; padding: 4px 8px; border: 1px solid #555;">
+                <span style="color: #33ff33; font-family: monospace; font-size: 12px;">C:\&gt;</span>
+                <input type="text" id="terminal-input" autocomplete="off" placeholder="Escribe un comando...">
+            </div>
+        </div>
+    </section>
+
+    <!-- VENTANA 4: MI EQUIPO -->
+    <section id="win-about" class="window hidden" style="top: 140px; left: 240px; width: 320px;">
+        <div class="window-titlebar" onmousedown="startDrag(event, 'win-about')" ontouchstart="startDrag(event, 'win-about')">
+            <span class="window-title-text">🖥️ Propiedades del Sistema</span>
+            <div class="window-controls">
+                <button class="win-btn-close" onclick="closeWindow('win-about')" aria-label="Cerrar">✕</button>
+            </div>
+        </div>
+        <div class="window-body">
+            <p style="margin-top: 0;"><strong>Simulador Web Retro</strong></p>
+            <ul style="padding-left: 18px; line-height: 1.6;">
+                <li><strong>Procesador:</strong> Intel Pentium 133 MHz (Emulado)</li>
+                <li><strong>Memoria RAM:</strong> 32.0 MB</li>
+                <li><strong>Almacenamiento:</strong> GitHub Pages Static</li>
+                <li><strong>Entorno actual:</strong> <span id="about-os-name">Windows 95</span></li>
+            </ul>
+            <div style="text-align: right;">
+                <button class="retro-btn" onclick="closeWindow('win-about')">Cerrar</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- MENÚ INICIO -->
+    <div id="start-menu" class="hidden">
+        <div class="start-sidebar" id="start-sidebar-text">Windows 95</div>
+        <div class="start-items">
+            <div class="start-item" onclick="openWindow('win-control'); toggleStartMenu();">⚙️ Panel de Control</div>
+            <div class="start-item" onclick="openWindow('win-notepad'); toggleStartMenu();">📝 Bloc de Notas</div>
+            <div class="start-item" onclick="openWindow('win-terminal'); toggleStartMenu();">💻 Terminal</div>
+            <div class="start-item" onclick="openWindow('win-about'); toggleStartMenu();">🖥️ Mi Equipo</div>
+            <hr style="width: 100%; border: 0; border-top: 1px solid #888; margin: 4px 0;">
+            <div class="start-item" onclick="setOS('os-msdos', 'MS-DOS 6.22', 'opt-msdos'); toggleStartMenu();">🔌 Reiniciar en MS-DOS</div>
+        </div>
+    </div>
+
+    <!-- BARRA DE TAREAS INFERIOR -->
+    <footer id="taskbar">
+        <div class="taskbar-left">
+            <button id="start-btn" class="retro-btn" onclick="toggleStartMenu()">
+                <span>🪟</span> <span id="start-btn-text">Inicio</span>
+            </button>
+            <div class="taskbar-apps" id="taskbar-apps"></div>
+        </div>
+        <div id="system-tray">
+            <span id="tray-os-badge">Win95</span>
+            <span id="clock">12:00</span>
+        </div>
+    </footer>
+
+    <!-- LÓGICA JAVASCRIPT -->
+    <script>
+        let highestZ = 20;
+
+        // =========================================================
+        // 1. CAMBIO DE SISTEMA OPERATIVO DESDE EL PANEL DE CONTROL
+        // =========================================================
+        function setOS(osClass, osName, optionId) {
+            // Aplicar clase al body
+            document.body.className = osClass;
+
+            // Actualizar estado visual de las tarjetas del Panel de Control
+            document.querySelectorAll('.os-option').forEach(el => el.classList.remove('active'));
+            const selectedCard = document.getElementById(optionId);
+            if (selectedCard) selectedCard.classList.add('active');
+
+            // Actualizar etiquetas informativas
+            document.getElementById('current-os-label').textContent = osName;
+            document.getElementById('about-os-name').textContent = osName;
+            document.getElementById('start-sidebar-text').textContent = osName;
+
+            // Ajustar textos de la barra según el SO
+            const startText = document.getElementById('start-btn-text');
+            const badge = document.getElementById('tray-os-badge');
+
+            if (osClass === 'os-macos9') {
+                startText.textContent = 'Finder';
+                badge.textContent = 'MacOS 9';
+            } else if (osClass === 'os-msdos') {
+                startText.textContent = 'MENU';
+                badge.textContent = 'DOS';
+            } else if (osClass === 'os-winxp') {
+                startText.textContent = 'inicio';
+                badge.textContent = 'WinXP';
+            } else {
+                startText.textContent = 'Inicio';
+                badge.textContent = 'Win95';
+            }
+        }
+
+        // =========================================================
+        // 2. GESTIÓN DE VENTANAS Y BARRA DE TAREAS
+        // =========================================================
+        function openWindow(winId) {
+            const win = document.getElementById(winId);
+            if (!win) return;
+            win.classList.remove('hidden');
+            bringToFront(win);
+            updateTaskbar();
+        }
+
+        function closeWindow(winId) {
+            const win = document.getElementById(winId);
+            if (!win) return;
+            win.classList.add('hidden');
+            updateTaskbar();
+        }
+
+        function bringToFront(winElement) {
+            highestZ++;
+            winElement.style.zIndex = highestZ;
+        }
+
+        function updateTaskbar() {
+            const container = document.getElementById('taskbar-apps');
+            container.innerHTML = '';
+
+            document.querySelectorAll('.window').forEach(win => {
+                if (!win.classList.contains('hidden')) {
+                    const title = win.querySelector('.window-title-text').textContent;
+                    const tab = document.createElement('div');
+                    tab.className = 'task-tab';
+                    tab.textContent = title;
+                    tab.onclick = () => bringToFront(win);
+                    container.appendChild(tab);
+                }
+            });
+        }
+
+        // =========================================================
+        // 3. ARRASTRE DE VENTANAS (RATÓN Y PANTALLA TÁCTIL)
+        // =========================================================
+        let activeWin = null;
+        let offsetX = 0;
+        let offsetY = 0;
+
+        function startDrag(e, winId) {
+            if (e.target.classList.contains('win-btn-close')) return;
+            activeWin = document.getElementById(winId);
+            bringToFront(activeWin);
+
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+            const rect = activeWin.getBoundingClientRect();
+            offsetX = clientX - rect.left;
+            offsetY = clientY - rect.top;
+
+            document.addEventListener('mousemove', onDrag);
+            document.addEventListener('mouseup', stopDrag);
+            document.addEventListener('touchmove', onDrag, { passive: false });
+            document.addEventListener('touchend', stopDrag);
+        }
+
+        function onDrag(e) {
+            if (!activeWin) return;
+            if (e.cancelable) e.preventDefault();
+
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+            let newX = clientX - offsetX;
+            let newY = clientY - offsetY;
+
+            // Evitar que la barra de título salga de la pantalla
+            newY = Math.max(0, Math.min(newY, window.innerHeight - 70));
+            newX = Math.max(-100, Math.min(newX, window.innerWidth - 100));
+
+            activeWin.style.left = newX + 'px';
+            activeWin.style.top = newY + 'px';
+        }
+
+        function stopDrag() {
+            activeWin = null;
+            document.removeEventListener('mousemove', onDrag);
+            document.removeEventListener('mouseup', stopDrag);
+            document.removeEventListener('touchmove', onDrag);
+            document.removeEventListener('touchend', stopDrag);
+        }
+
+        // =========================================================
+        // 4. MENÚ INICIO, RELOJ Y UTILIDADES
+        // =========================================================
+        function toggleStartMenu() {
+            document.getElementById('start-menu').classList.toggle('hidden');
+        }
+
+        // Cerrar menú inicio al hacer clic fuera
+        document.addEventListener('click', (e) => {
+            const menu = document.getElementById('start-menu');
+            const btn = document.getElementById('start-btn');
+            if (!menu.contains(e.target) && !btn.contains(e.target)) {
+                menu.classList.add('hidden');
+            }
+        });
+
+        function clearNotepad() {
+            document.getElementById('notepad-area').value = '';
+        }
+
+        // Comandos interactivos en la Terminal
+        const terminalInput = document.getElementById('terminal-input');
+        const terminalOutput = document.getElementById('terminal-output');
+
+        terminalInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                const cmd = this.value.trim().toLowerCase();
+                if (!cmd) return;
+
+                appendTerminal(`C:\\> ${this.value}`);
+
+                if (cmd === 'help') {
+                    appendTerminal('Comandos: help, win95, winxp, macos, dos, clear, date');
+                } else if (cmd === 'win95') {
+                    setOS('os-win95', 'Windows 95', 'opt-win95');
+                    appendTerminal('Cambiando entorno a Windows 95...');
+                } else if (cmd === 'winxp') {
+                    setOS('os-winxp', 'Windows XP', 'opt-winxp');
+                    appendTerminal('Cambiando entorno a Windows XP...');
+                } else if (cmd === 'macos') {
+                    setOS('os-macos9', 'Mac OS 9', 'opt-macos9');
+                    appendTerminal('Cambiando entorno a Mac OS 9...');
+                } else if (cmd === 'dos') {
+                    setOS('os-msdos', 'MS-DOS 6.22', 'opt-msdos');
+                    appendTerminal('Modo MS-DOS activado.');
+                } else if (cmd === 'date') {
+                    appendTerminal('Fecha del sistema: ' + new Date().toLocaleDateString());
+                } else if (cmd === 'clear' || cmd === 'cls') {
+                    terminalOutput.innerHTML = '';
+                } else {
+                    appendTerminal(`'${cmd}' no se reconoce como un comando interno.`);
+                }
+
+                this.value = '';
+                terminalOutput.scrollTop = terminalOutput.scrollHeight;
+            }
+        });
+
+        function appendTerminal(text) {
+            const line = document.createElement('div');
+            line.textContent = text;
+            terminalOutput.appendChild(line);
+        }
+
+        // Reloj en tiempo real
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const mins = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('clock').textContent = `${hours}:${mins}`;
+        }
+
+        setInterval(updateClock, 1000);
+        updateClock();
+        updateTaskbar();
+    </script>
+</body>
+</html>
